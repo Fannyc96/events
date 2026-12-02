@@ -56,7 +56,7 @@ src/styles/global.css  所有 CSS；SPEC 第 3 節的中性色是 CSS 變數
 - 日期一律用 `YYYY-MM-DD` 字串，轉 Date 用 `parseDate()`（本地午夜），不要用 `new Date('2026-11-21')`（會變成 UTC）。「今天」以裝置本地時間為準。
 - 分類的順序與顏色只在 `src/lib/categories.ts`；中性色在 `global.css` 的 `:root`。顏色都取自 nipponcolors.com。
 - +N 一律用該分類主色（不再因含重要事件變黑）；圖例寫「所有事件」，點 +N 會列出該欄所有事件。
-- 卡片框線：一般 1.5px 實線、重要 2px 實線、未確定一律 1px 細虛線（重要也不加粗）。
+- 卡片框線：粗細看重要性（重要 2px 粗框、一般 1.5px），線型看確定與否（確定實線、未確定虛線）。
 - 樣式：固定的東西寫 class，依資料變動的值（grid-column、分類色）才用 inline style。
 - 範圍有「雙週｜月｜年」（見 SPEC 4.1 的變更）。`Scale = 'week'` 是雙週（`WEEK_SPAN`，兩週之間有 `.week-divider`）；`'month'` 是 4 週、一欄一週（`MONTH_WEEKS`，`columnOf` 以週計，手機也填滿）；`'year'` 是滾動 12 個月。
 - 尺寸照原型：雙週／年每欄 104px、分類標籤 30px、頂部列 52px、欄標題 34px。
