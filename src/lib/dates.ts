@@ -9,7 +9,7 @@ export const MONTH_WEEKS = 4;
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
 /**
- * 卡片前的星期標示：單日「（一）」；7 天內的多日「（二）-（三）」；
+ * 卡片前的星期標示：單日「（一）」；7 天內的多日「（二）－（三）」；
  * 大致日期或超過 7 天的不標（回傳空字串）。
  */
 export function weekdayTag(start: string, end: string, precision: Precision): string {
@@ -18,7 +18,7 @@ export function weekdayTag(start: string, end: string, precision: Precision): st
   const e = parseDate(end);
   const n = daysBetween(s, e);
   if (n === 0) return `（${WEEKDAYS[s.getDay()]}）`;
-  if (n < 7) return `（${WEEKDAYS[s.getDay()]}）-（${WEEKDAYS[e.getDay()]}）`;
+  if (n < 7) return `（${WEEKDAYS[s.getDay()]}）－（${WEEKDAYS[e.getDay()]}）`;
   return '';
 }
 

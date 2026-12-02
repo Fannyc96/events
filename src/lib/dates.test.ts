@@ -147,10 +147,10 @@ describe('月視圖（4 週，一欄一週）', () => {
 });
 
 describe('weekdayTag', () => {
-  it('單日（一）、7 天內多日（二）-（三）、大致或過長不標', () => {
+  it('單日（一）、7 天內多日（二）－（三）、大致或過長不標', () => {
     expect(weekdayTag('2026-11-30', '2026-11-30', 'day')).toBe('（一）');
-    expect(weekdayTag('2026-12-08', '2026-12-09', 'range')).toBe('（二）-（三）');
-    expect(weekdayTag('2026-12-03', '2026-12-09', 'range')).toBe('（四）-（三）');
+    expect(weekdayTag('2026-12-08', '2026-12-09', 'range')).toBe('（二）－（三）');
+    expect(weekdayTag('2026-12-03', '2026-12-09', 'range')).toBe('（四）－（三）');
     expect(weekdayTag('2026-12-01', '2026-12-31', 'approx')).toBe('');
     expect(weekdayTag('2026-12-01', '2026-12-10', 'range')).toBe('');
   });

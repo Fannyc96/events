@@ -46,7 +46,7 @@ src/styles/global.css  所有 CSS；SPEC 第 3 節的中性色是 CSS 變數
 - 更新建議：`update_of` 欄位；判斷變更欄位用 `candidates.ts` 的 `diffFields`／`planUpdates`（審核頁紅字也用同一個 `diffFields`）；核准走 `api.applyUpdate`。
 - 搜尋：`src/lib/search.ts`（純函式）＋ `SearchSheet`，範圍有「目前畫面／全部未來事件／含過去一年」。入口在 ⋯ 選單。
 - **資料只保留一年**：開頁時 `useEvents` 呼叫 `api.purgeOlderThan(retentionCutoff(today))`，刪掉結束日早於一年前的事件（所有狀態，含 dismissed）。
-- 開頁預設是**月面板**（`App.tsx` 的 scale 初始值）。電腦版（≥ 768px）月面板的卡片最前面顯示星期，例如「（一）KMT 副主席訪中」、多日「（二）-（三）」（`dates.ts` 的 `weekdayTag`、`.card-date`，手機隱藏；大致日期與超過 7 天不標）。
+- 開頁預設是**月面板**（`App.tsx` 的 scale 初始值）。電腦版（≥ 768px）月面板的卡片最前面顯示星期，例如「（一）KMT 副主席訪中」、多日「（二）－（三）」（`dates.ts` 的 `weekdayTag`、`.card-date`，手機隱藏；大致日期與超過 7 天不標）。
 - 只有雙週面板標出今天那一欄（欄標題主色底＋整欄灰底框線）；月、年不標，但年面板仍自動捲到今天附近。
 - 底部工具列：‹ 標題 › ／雙週月年／漏斗 只看重要（`FilterIcon` 切換，開啟時主色實心）／待審核／⋯。⋯ 選單由上到下：圖例、搜尋事件、每週分析（`OptionsMenu` 的 `DOC_URL`）。
 - 貼網址匯入：`src/lib/urls.ts`（抓網址）＋ `UrlSheet` → Edge Function `kind: 'urls'` → `.github/workflows/url-import.yml`（指示在 `automation/url-prompt.md`，匯入共用 `scripts/import-candidates.ts`）。網址經環境變數寫成檔案，不直接插進 prompt 或 shell。
