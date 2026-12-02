@@ -1,5 +1,5 @@
 import type { Scale } from '../lib/types';
-import { ChevronDown, ChevronLeft, ChevronRight, Dots, Inbox, FilterIcon } from './Icons';
+import { ChevronLeft, ChevronRight, Dots, Inbox, FilterIcon } from './Icons';
 
 interface Props {
   title: string;
@@ -32,7 +32,6 @@ export function TopBar(p: Props) {
       </button>
       <button className="topbar-title" aria-label={`${p.titleFull}，選擇日期`} aria-expanded={p.pickerOpen} onClick={p.onOpenPicker}>
         {p.title}
-        <ChevronDown />
       </button>
       <button className="icon-btn" aria-label="下一段" onClick={p.onNext}>
         <ChevronRight />
