@@ -65,6 +65,7 @@ export function LaneRow({ cat, layout, cols, scale, gridStyle, onOpenEvent, onOp
           >
             <span className="card-text">
               {c.event.stakeholder && <strong>{c.event.stakeholder}</strong>} {c.event.title}
+              {scale === 'month' && c.event.date_label && <span className="card-date"> · {c.event.date_label}</span>}
             </span>
           </button>
         ))}

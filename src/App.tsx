@@ -38,7 +38,7 @@ export function App() {
   const { events, pending, loading, error, reload } = useEvents();
 
   const [tab, setTab] = useState<'timeline' | 'review'>('timeline');
-  const [scale, setScale] = useState<Scale>('week');
+  const [scale, setScale] = useState<Scale>('month');
   const [anchor, setAnchor] = useState(today);
   const [onlyImportant, setOnlyImportant] = useState(false);
   const [popover, setPopover] = useState<Popover>(null);

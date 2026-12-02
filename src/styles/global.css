@@ -1221,3 +1221,15 @@ a:focus-visible {
   border-radius: 10px;
   font-size: 14px;
 }
+
+/* 月面板的卡片日期：只在電腦版（≥ 768px）顯示 */
+.card-date {
+  display: none;
+  font-size: 12px;
+  opacity: 0.8;
+}
+@media (min-width: 768px) {
+  .card-date {
+    display: inline;
+  }
+}
