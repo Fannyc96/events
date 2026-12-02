@@ -186,10 +186,8 @@ export function App() {
           setTab('review');
         }}
         onMenu={() => setPopover(popover === 'menu' ? null : 'menu')}
-        onSearch={() => {
-          setPopover(null);
-          setSearchOpen(true);
-        }}
+        onlyImportant={onlyImportant}
+        onToggleImportant={() => setOnlyImportant((v) => !v)}
       />
 
       {(loading && events.length === 0) || error ? (
@@ -222,7 +220,13 @@ export function App() {
         />
       )}
       {popover === 'menu' && (
-        <OptionsMenu onlyImportant={onlyImportant} onToggleImportant={() => setOnlyImportant((v) => !v)} onClose={closePopover} />
+        <OptionsMenu
+          onSearch={() => {
+            setPopover(null);
+            setSearchOpen(true);
+          }}
+          onClose={closePopover}
+        />
       )}
 
       {tab === 'review' && (

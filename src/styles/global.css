@@ -88,6 +88,25 @@ a:focus-visible {
 }
 
 /* ---------- 頂部列（52px） ---------- */
+.icon-btn-on {
+  color: var(--primary);
+}
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 15px;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.menu-row + .menu-row {
+  border-top: 1px solid var(--line);
+}
 .topbar .icon-btn {
   width: 32px;
 }

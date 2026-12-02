@@ -21,6 +21,12 @@ export async function fetchEvents(): Promise<EventRow[]> {
   return (data ?? []) as EventRow[];
 }
 
+/** 刪掉結束日早於 cutoff 的事件（所有狀態），只保留過去一年＋未來 */
+export async function purgeOlderThan(cutoff: string): Promise<void> {
+  const { error } = await client().from('events').delete().lt('end_date', cutoff);
+  check(error);
+}
+
 export async function createEvent(input: EventInput): Promise<void> {
   const { error } = await client()
     .from('events')

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { futureEvents, searchEvents } from './search';
+import { futureEvents, pastYearAndFuture, retentionCutoff, searchEvents } from './search';
 import { ev } from './testUtils';
 
 const list = [
@@ -31,5 +31,22 @@ describe('searchEvents', () => {
 describe('futureEvents', () => {
   it('結束日 ≥ 今天', () => {
     expect(futureEvents(list, '2026-12-09').map((e) => e.id)).toEqual(['g7', 'fomc']);
+  });
+});
+
+describe('保留一年', () => {
+  it('retentionCutoff：往前一年；2/29 變 2/28', () => {
+    expect(retentionCutoff('2026-12-02')).toBe('2025-12-02');
+    expect(retentionCutoff('2028-02-29')).toBe('2027-02-28');
+    expect(retentionCutoff('2027-01-01')).toBe('2026-01-01');
+  });
+  it('pastYearAndFuture：結束日在一年內或未來的都留下', () => {
+    const items = [
+      ev({ id: 'old', start_date: '2025-11-01', end_date: '2025-12-01' }),
+      ev({ id: 'edge', start_date: '2025-11-01', end_date: '2025-12-02' }),
+      ev({ id: 'past', start_date: '2026-06-01', end_date: '2026-06-01' }),
+      ev({ id: 'future', start_date: '2027-01-01', end_date: '2027-01-01' }),
+    ];
+    expect(pastYearAndFuture(items, '2026-12-02').map((e) => e.id)).toEqual(['edge', 'past', 'future']);
   });
 });

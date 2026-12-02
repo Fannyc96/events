@@ -1,8 +1,11 @@
 import type { CSSProperties } from 'react';
+import { DocIcon, SearchIcon } from './Icons';
+
+/** ⋯ 選單裡的外部文件連結 */
+export const DOC_URL = 'https://docs.google.com/document/d/1tcZFojF_6YO4GKTBErNTSWddrDDbby4YrDJbmFV05OU/edit?tab=t.443g4imc1k77';
 
 interface Props {
-  onlyImportant: boolean;
-  onToggleImportant: () => void;
+  onSearch: () => void;
   onClose: () => void;
 }
 
@@ -22,15 +25,19 @@ const LEGEND: [CSSProperties, string][] = [
   [{ height: 12, background: MAIN + '24', borderRadius: 3, ...FADE }, '橫跨大半區間的大致事件'],
 ];
 
-export function OptionsMenu({ onlyImportant, onToggleImportant, onClose }: Props) {
+export function OptionsMenu({ onSearch, onClose }: Props) {
   return (
     <>
       <div className="click-away" onClick={onClose} />
       <div role="dialog" aria-label="選項與圖例" className="popover menu">
-        <button role="switch" aria-checked={onlyImportant} className="switch-row" onClick={onToggleImportant}>
-          只看重要事件
-          <span className="switch" aria-hidden="true" />
+        <button className="menu-row" onClick={onSearch}>
+          <SearchIcon />
+          搜尋事件
         </button>
+        <a className="menu-row" href={DOC_URL} target="_blank" rel="noopener noreferrer" onClick={onClose}>
+          <DocIcon />
+          Google 文件
+        </a>
         <p className="legend-title">圖例（以 defense 為例）</p>
         {LEGEND.map(([style, text]) => (
           <div key={text} className="legend-row">

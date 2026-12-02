@@ -57,3 +57,15 @@ export const SearchIcon = () => (
     <path d="M20 20l-4.2-4.2" />
   </svg>
 );
+/** 只看重要事件：開啟時實心 */
+export const StarIcon = ({ filled = false }: { filled?: boolean }) => (
+  <svg width={20} height={20} strokeWidth={2} {...base} fill={filled ? 'currentColor' : 'none'}>
+    <path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
+  </svg>
+);
+export const DocIcon = () => (
+  <svg width={18} height={18} strokeWidth={2} {...base}>
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+    <path d="M14 3v5h5M9 13h6M9 17h6" />
+  </svg>
+);

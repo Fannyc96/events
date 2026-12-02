@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { futureEvents, searchEvents } from '../lib/search';
+import { futureEvents, pastYearAndFuture, searchEvents } from '../lib/search';
 import type { EventRow } from '../lib/types';
 import { cardClass, cardStyle } from './cardStyle';
 import { Sheet } from './Sheet';
 
-type Scope = 'view' | 'future';
+type Scope = 'view' | 'future' | 'all';
 
 interface Props {
   /** 目前畫面上的事件（已套用範圍與「只看重要」） */
@@ -16,11 +16,12 @@ interface Props {
   onClose: () => void;
 }
 
-/** 搜尋事件：可選「目前畫面」或「全部未來事件」 */
+/** 搜尋事件：可選「目前畫面」「全部未來事件」或「全部（含過去一年）」 */
 export function SearchSheet({ viewEvents, allEvents, today, onOpen, onClose }: Props) {
   const [q, setQ] = useState('');
   const [scope, setScope] = useState<Scope>('view');
-  const pool = scope === 'view' ? viewEvents : futureEvents(allEvents, today);
+  const pool =
+    scope === 'view' ? viewEvents : scope === 'future' ? futureEvents(allEvents, today) : pastYearAndFuture(allEvents, today);
   const results = useMemo(() => searchEvents(pool, q), [pool, q]);
 
   return (
@@ -40,6 +41,9 @@ export function SearchSheet({ viewEvents, allEvents, today, onOpen, onClose }: P
           </button>
           <button className="chip" aria-pressed={scope === 'future'} onClick={() => setScope('future')}>
             全部未來事件
+          </button>
+          <button className="chip" aria-pressed={scope === 'all'} onClick={() => setScope('all')}>
+            含過去一年
           </button>
         </div>
         {q.trim() && <p className="search-count">找到 {results.length} 件</p>}

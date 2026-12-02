@@ -1,5 +1,5 @@
 import type { Scale } from '../lib/types';
-import { ChevronDown, ChevronLeft, ChevronRight, Dots, Inbox, SearchIcon } from './Icons';
+import { ChevronDown, ChevronLeft, ChevronRight, Dots, Inbox, StarIcon } from './Icons';
 
 interface Props {
   title: string;
@@ -8,12 +8,13 @@ interface Props {
   pendingCount: number;
   pickerOpen: boolean;
   menuOpen: boolean;
+  onlyImportant: boolean;
   onPrev: () => void;
   onNext: () => void;
   onOpenPicker: () => void;
   onScale: (s: Scale) => void;
   onReview: () => void;
-  onSearch: () => void;
+  onToggleImportant: () => void;
   onMenu: () => void;
 }
 
@@ -43,8 +44,13 @@ export function TopBar(p: Props) {
           </button>
         ))}
       </div>
-      <button className="icon-btn" aria-label="搜尋事件" onClick={p.onSearch}>
-        <SearchIcon />
+      <button
+        className={`icon-btn${p.onlyImportant ? ' icon-btn-on' : ''}`}
+        aria-label="只看重要事件"
+        aria-pressed={p.onlyImportant}
+        onClick={p.onToggleImportant}
+      >
+        <StarIcon filled={p.onlyImportant} />
       </button>
       <button className="icon-btn" aria-label={`待審核 ${p.pendingCount} 件`} onClick={p.onReview}>
         <Inbox />
