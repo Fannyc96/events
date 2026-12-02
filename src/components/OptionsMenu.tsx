@@ -43,7 +43,7 @@ export function OptionsMenu({ onSearch, onClose }: Props) {
               +2
             </span>
           </span>
-          放不下的事件（黑色＝含重要）
+          所有事件
         </div>
         <button className="menu-row" onClick={onSearch}>
           <SearchIcon />

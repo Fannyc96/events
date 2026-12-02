@@ -75,7 +75,7 @@ export function LaneRow({ cat, layout, cols, scale, gridStyle, onOpenEvent, onOp
             key={m.col}
             className="more"
             aria-label={`${colName(m.col)}還有 ${m.n} 件，看全部`}
-            style={{ gridColumn: m.col + 1, background: m.hasImportant ? 'var(--ink)' : cat.main }}
+            style={{ gridColumn: m.col + 1, background: cat.main }}
             onClick={() => onOpenList(`${cat.name}・${colName(m.col)}（${m.ids.length} 件）`, m.ids, true)}
           >
             +{m.n}
