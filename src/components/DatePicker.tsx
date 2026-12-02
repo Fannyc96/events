@@ -83,13 +83,12 @@ export function DatePicker({ scale, anchor, today, onPick, onClose }: Props) {
           const sel = aw.start.getFullYear() === py && aw.start.getMonth() === q;
           const isT = t.getFullYear() === py && t.getMonth() === q;
           return (
-            // windowOf('year') 從 anchor 的前一個月開始，所以 anchor 設成起始月的下一個月
             <button
               key={q}
               className={`picker-cell${isT ? ' today' : ''}`}
               aria-pressed={sel}
               aria-label={`從 ${py} 年 ${q + 1} 月開始`}
-              onClick={() => onPick(toIso(new Date(py, q + 1, 1)))}
+              onClick={() => onPick(toIso(new Date(py, q, 1)))}
             >
               {q + 1} 月
             </button>

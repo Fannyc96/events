@@ -4,7 +4,7 @@ import { compareEvents, isBandEvent, layoutLane } from './layout';
 import { ev } from './testUtils';
 
 const week = windowOf('week', '2026-11-16'); // 雙週：11/16（一）– 11/29（日），14 欄
-const year = windowOf('year', '2026-02-01'); // 2026/1–2026/12
+const year = windowOf('year', '2026-01-01'); // 2026/1–2026/12
 
 describe('isBandEvent（細條門檻）', () => {
   it('approx 且長度 > 範圍一半才算；剛好一半不算（雙週 14 天，一半 = 7）', () => {

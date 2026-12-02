@@ -10,7 +10,7 @@ export type CategoryId =
 export type Precision = 'day' | 'range' | 'approx';
 export type Status = 'pending' | 'approved' | 'dismissed';
 export type Origin = 'manual' | 'auto' | 'import';
-/** week = 雙週：從週一開始的 14 天（這週＋隔週）；month = 月：從週一開始連續 4 週、一欄一週；year = 從 anchor 前一個月起連續 12 個月 */
+/** week = 雙週：從週一開始的 14 天（這週＋隔週）；month = 月：從週一開始連續 4 週、一欄一週；year = 從 anchor 所在月份起連續 12 個月 */
 export type Scale = 'week' | 'month' | 'year';
 
 export interface EventRow {

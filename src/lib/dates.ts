@@ -51,8 +51,8 @@ export function windowOf(scale: Scale, anchorIso: string): Window {
   let start: Date;
   let end: Date;
   if (scale === 'year') {
-    // 年：anchor 所在月份的前一個月開始，連續 12 個月（例：今天 2026/11 → 2026/10–2027/9）
-    start = new Date(a.getFullYear(), a.getMonth() - 1, 1);
+    // 年：anchor 所在月份開始，連續 12 個月（例：今天 2026/12 → 2026/12–2027/11）
+    start = new Date(a.getFullYear(), a.getMonth(), 1);
     end = new Date(start.getFullYear(), start.getMonth() + 12, 0);
   } else {
     // 雙週／月：anchor 所在那週的週一開始；雙週 14 天，月 4 週（28 天）

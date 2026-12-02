@@ -52,7 +52,7 @@ src/styles/global.css  所有 CSS；SPEC 第 3 節的中性色是 CSS 變數
 - **排列規則只寫在 `src/lib/layout.ts`**（細條、兩排卡片、+N、切斷），改規則時要一起改 `layout.test.ts`。
 - 細條門檻：年視圖 > 90 天（`YEAR_BAND_MIN_DAYS`），雙週／月 > 範圍一半；合併細條中第一件以外的事件會算進 +N。
 - 排序比較函式是 `layout.ts` 的 `compareEvents`（手動 `manual_rank` → 非例行優先於 `routine` → 重要 → 明確日期 → 已確定 → 開始日 → 長度）。`routine` 目前只能用 SQL／API 設定，表單沒有這個選項，卡片排與清單都用它。手動排序在 `EventList`（+N 清單長按拖曳，觸控用原生 touch 事件＋`passive:false` 才能擋捲動）→ `api.setManualOrder`。
-- 年視圖＝`dates.ts` 的 `windowOf('year')`：anchor 前一個月起 12 個月；`columnOf` 以起始月為 0 連續計算。電腦版（可視寬 ≥ 768px）雙週與年都剛好填滿寬度（`Timeline` 用 ResizeObserver），手機每欄 104px 左右捲動。
+- 年視圖＝`dates.ts` 的 `windowOf('year')`：anchor 所在月份起 12 個月（今天 2026/12 → 2026/12–2027/11）；`columnOf` 以起始月為 0 連續計算。電腦版（可視寬 ≥ 768px）雙週與年都剛好填滿寬度（`Timeline` 用 ResizeObserver），手機每欄 104px 左右捲動。
 - 日期一律用 `YYYY-MM-DD` 字串，轉 Date 用 `parseDate()`（本地午夜），不要用 `new Date('2026-11-21')`（會變成 UTC）。「今天」以裝置本地時間為準。
 - 分類的順序與顏色只在 `src/lib/categories.ts`；中性色在 `global.css` 的 `:root`。顏色都取自 nipponcolors.com。
 - +N 一律用該分類主色（不再因含重要事件變黑）；圖例寫「所有事件」，點 +N 會列出該欄所有事件。
