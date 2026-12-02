@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { CATEGORIES } from '../lib/categories';
 import { normalizeForm, type FormState } from '../lib/form';
 import type { EventInput, Precision } from '../lib/types';
+import { todayIso } from '../lib/dates';
+import { DateField } from './DateField';
 import { Sheet } from './Sheet';
 
 export type FormMode = 'add' | 'edit' | 'review';
@@ -107,12 +109,12 @@ export function EventForm({ mode, initial, busy, onSave, onClose }: Props) {
               開始日
               <Req />
             </span>
-            <input type="date" required value={f.start} onChange={(e) => set('start', e.target.value)} />
+            <DateField value={f.start} onChange={(v) => set('start', v)} today={todayIso()} ariaLabel="開始日" />
           </label>
           {f.precision !== 'day' && (
             <label className="field">
               結束日
-              <input type="date" value={f.end} onChange={(e) => set('end', e.target.value)} />
+              <DateField value={f.end} onChange={(v) => set('end', v)} today={todayIso()} ariaLabel="結束日" />
             </label>
           )}
         </div>

@@ -61,6 +61,7 @@ src/styles/global.css  所有 CSS；SPEC 第 3 節的中性色是 CSS 變數
 - **頁首在畫面最下面**（時間軸的 TopBar、待審核頁的標題列都是），含 iPhone 底部安全區；小日曆與 ⋯ 選單從底部往上彈出，＋按鈕與 toast 位於頁首之上。待審核頁的「回時間軸」在標題列右邊，用時間軸圖示（`TimelineIcon`）。
 - 底部面板（詳情、表單）的兩個按鈕：一左一右，各約半寬的 60%。
 - 詳情：分類名稱用分類主色＋粗體；標題下的 tag 只顯示「未確定」（透明底虛線框）與「重要」（分類淺色底）；資料只列日期（只有 date_label）、地點、備註（無框）。
+- 表單的日期用自製的 `DateField`（左右換月、週一開頭），不要用 `<input type="date">`（瀏覽器內建選擇器無法客製）。
 - 刪除前一定要先確認（`ConfirmDialog`）。
 - UI 文字用繁體中文。
 - **金鑰不進 git**：`.env.local` 已被 ignore；GitHub 上用 repo Secrets `VITE_SUPABASE_URL`、`VITE_SUPABASE_ANON_KEY`。`SUPABASE_SERVICE_ROLE_KEY`、`CLAUDE_CODE_OAUTH_TOKEN` 只能放在 GitHub Secrets；`GH_DISPATCH_TOKEN` 只放在 Supabase Edge Function Secrets。這些絕不能出現在前端。
