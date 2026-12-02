@@ -4,7 +4,7 @@ import type { EventRow } from '../lib/types';
 
 /**
  * 卡片樣式（SPEC 4.3），可疊加：
- * 一般＝胡粉白底＋1.5px 主色框；重要＝淺色實底＋2px 框；未確定＝虛線；
+ * 一般＝胡粉白底＋1.5px 主色框；重要＝淺色實底＋2px 框；未確定＝1px 細虛線（不論是否重要）；
  * 被範圍切斷的那一側不留圓角、不畫框線。
  * 大致日期：兩端淡出（.card.approx）＋左右框線完全拿掉。
  */
@@ -16,7 +16,8 @@ export function cardStyle(e: EventRow, cutLeft = false, cutRight = false): CSSPr
   return {
     borderRadius: `${l}px ${r}px ${r}px ${l}px`,
     background: e.important ? k.light : 'var(--card)',
-    border: `${e.important ? 2 : 1.5}px ${e.confirmed ? 'solid' : 'dashed'} ${k.main}`,
+    // 未確定一律 1px 細虛線（重要的也不加粗）
+    border: e.confirmed ? `${e.important ? 2 : 1.5}px solid ${k.main}` : `1px dashed ${k.main}`,
     ...(cutLeft || approx ? { borderLeftWidth: 0 } : null),
     ...(cutRight || approx ? { borderRightWidth: 0 } : null),
   };
