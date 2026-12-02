@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { DocIcon, SearchIcon } from './Icons';
 
-/** ⋯ 選單裡的外部文件連結 */
+/** ⋯ 選單裡的「每週分析」連結（Google 文件的指定分頁） */
 export const DOC_URL = 'https://docs.google.com/document/d/1tcZFojF_6YO4GKTBErNTSWddrDDbby4YrDJbmFV05OU/edit?tab=t.443g4imc1k77';
 
 interface Props {
@@ -30,15 +30,7 @@ export function OptionsMenu({ onSearch, onClose }: Props) {
     <>
       <div className="click-away" onClick={onClose} />
       <div role="dialog" aria-label="選項與圖例" className="popover menu">
-        <button className="menu-row" onClick={onSearch}>
-          <SearchIcon />
-          搜尋事件
-        </button>
-        <a className="menu-row" href={DOC_URL} target="_blank" rel="noopener noreferrer" onClick={onClose}>
-          <DocIcon />
-          Google 文件
-        </a>
-        <p className="legend-title">圖例（以 defense 為例）</p>
+        <p className="legend-title legend-title-first">圖例（以 defense 為例）</p>
         {LEGEND.map(([style, text]) => (
           <div key={text} className="legend-row">
             <span className="legend-swatch" style={style} />
@@ -53,6 +45,14 @@ export function OptionsMenu({ onSearch, onClose }: Props) {
           </span>
           放不下的事件（黑色＝含重要）
         </div>
+        <button className="menu-row" onClick={onSearch}>
+          <SearchIcon />
+          搜尋事件
+        </button>
+        <a className="menu-row" href={DOC_URL} target="_blank" rel="noopener noreferrer" onClick={onClose}>
+          <DocIcon />
+          每週分析
+        </a>
         <button className="btn" style={{ marginTop: 8, height: 40, borderRadius: 10, fontSize: 14 }} onClick={onClose}>
           完成
         </button>

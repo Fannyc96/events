@@ -104,8 +104,12 @@ a:focus-visible {
   text-decoration: none;
   cursor: pointer;
 }
-.menu-row + .menu-row {
+.menu-row {
   border-top: 1px solid var(--line);
+}
+.legend-title.legend-title-first {
+  border-top: none;
+  padding-top: 4px;
 }
 .topbar .icon-btn {
   width: 32px;

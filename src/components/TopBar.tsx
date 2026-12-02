@@ -1,5 +1,5 @@
 import type { Scale } from '../lib/types';
-import { ChevronDown, ChevronLeft, ChevronRight, Dots, Inbox, StarIcon } from './Icons';
+import { ChevronDown, ChevronLeft, ChevronRight, Dots, Inbox, FilterIcon } from './Icons';
 
 interface Props {
   title: string;
@@ -50,7 +50,7 @@ export function TopBar(p: Props) {
         aria-pressed={p.onlyImportant}
         onClick={p.onToggleImportant}
       >
-        <StarIcon filled={p.onlyImportant} />
+        <FilterIcon filled={p.onlyImportant} />
       </button>
       <button className="icon-btn" aria-label={`待審核 ${p.pendingCount} 件`} onClick={p.onReview}>
         <Inbox />
