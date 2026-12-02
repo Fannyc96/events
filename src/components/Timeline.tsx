@@ -16,11 +16,11 @@ interface Props {
 const LABEL_W = 30;
 const PAD = 4;
 const GAP = 4;
+const DESKTOP_MIN_WIDTH = 768;
 
 export function Timeline({ win, today, events, onOpenEvent, onOpenList }: Props) {
   const cols = useMemo(() => buildColumns(win, today), [win, today]);
   const n = cols.length;
-  // 年視圖：螢幕夠寬（電腦）時 12 欄平均填滿寬度；手機維持每欄 104px、左右捲動
   const scrollRef = useRef<HTMLDivElement>(null);
   const [viewW, setViewW] = useState(0);
   useLayoutEffect(() => {
@@ -31,8 +31,9 @@ export function Timeline({ win, today, events, onOpenEvent, onOpenList }: Props)
     setViewW(el.clientWidth);
     return () => ro.disconnect();
   }, []);
-  const colW = win.scale === 'year' ? Math.max(104, (viewW - LABEL_W) / n) : 104;
-  const gridW = n * colW;
+  // 電腦版（可視寬 ≥ 768px）：雙週、年都剛好填滿螢幕寬度，不左右捲動；手機每欄 104px、左右捲動
+  const fitScreen = viewW >= DESKTOP_MIN_WIDTH;
+  const gridW = fitScreen ? Math.floor(viewW - LABEL_W) : n * 104;
   const cw = (gridW - PAD * 2 - (n - 1) * GAP) / n; // 實際每欄內容寬
   const todayIdx = cols.findIndex((c) => c.today);
   const todayLeft = todayIdx >= 0 ? LABEL_W + PAD + todayIdx * (cw + GAP) : -1;
