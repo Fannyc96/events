@@ -75,9 +75,16 @@ export function overlapsWindow(e: EventRow, win: Window): boolean {
   return parseDate(e.start_date) <= win.end && parseDate(e.end_date) >= win.start;
 }
 
-/** 是否放進細條軌：大致區間，且長度超過目前範圍天數的一半 */
+/** 年視圖的細條門檻：大致區間超過 3 個月（約 90 天） */
+export const YEAR_BAND_MIN_DAYS = 90;
+
+/**
+ * 是否放進細條軌：大致區間，且長度超過門檻。
+ * 年視圖：超過 90 天；雙週／月：超過目前範圍天數的一半。
+ */
 export function isBandEvent(e: EventRow, win: Window): boolean {
-  return e.date_precision === 'approx' && eventDays(e.start_date, e.end_date) > win.days / 2;
+  const threshold = win.scale === 'year' ? YEAR_BAND_MIN_DAYS : win.days / 2;
+  return e.date_precision === 'approx' && eventDays(e.start_date, e.end_date) > threshold;
 }
 
 interface Placed {
@@ -134,9 +141,11 @@ export function layoutLane(events: EventRow[], win: Window, colCount: number): L
     cards.push({ event: p.ev, row, cs: p.cs, ce: p.ce, cutLeft: p.sI < 0, cutRight: p.eI > colCount - 1 });
   }
 
+  // 細條合併多件時，只有第一件顯示在細條上，其餘也算進 +N（點 +N 看得到）
+  const hiddenInBand = bandItems.slice(1);
   const more: MoreLayout[] = [];
   for (let col = 0; col < colCount; col++) {
-    const hs = hidden.filter((p) => p.cs <= col && p.ce >= col);
+    const hs = [...hidden, ...hiddenInBand].filter((p) => p.cs <= col && p.ce >= col);
     if (!hs.length) continue;
     more.push({
       col,

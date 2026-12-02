@@ -169,26 +169,46 @@ describe('layoutLane', () => {
     expect(r.cards).toHaveLength(0);
   });
 
-  it('年視圖：只有超過半年的 approx 進細條，其餘照卡片規則排', () => {
+  it('年視圖：超過 90 天的 approx 進細條（合併），其餘照卡片規則排', () => {
     const r = layoutLane(
       [
-        ev({ id: 'spring', start_date: '2026-03-01', end_date: '2026-05-31', date_precision: 'approx' }),
-        ev({ id: 'h1', start_date: '2026-01-01', end_date: '2026-06-30', date_precision: 'approx', important: true }),
+        ev({ id: 'spring', start_date: '2026-03-01', end_date: '2026-05-31', date_precision: 'approx' }), // 92 天
+        ev({ id: 'h1', start_date: '2026-01-01', end_date: '2026-06-30', date_precision: 'approx', important: true }), // 181 天
         ev({ id: 'whole', start_date: '2026-01-01', end_date: '2026-12-31', date_precision: 'approx' }),
+        ev({ id: 'q', start_date: '2026-07-01', end_date: '2026-09-29', date_precision: 'approx' }), // 91 天
         ev({ id: 'may', start_date: '2026-05-01', end_date: '2026-05-31', date_precision: 'approx' }), // 31 天 → 卡片
+        ev({ id: 'm3', start_date: '2026-07-01', end_date: '2026-09-28', date_precision: 'approx' }), // 90 天 → 剛好不算
       ],
       year,
       12,
     );
-    // 年範圍 365 天，一半 182.5；上半年 181 天也不夠
-    expect(r.band?.ids).toEqual(['whole']);
+    expect(r.band?.ids).toEqual(['h1', 'whole', 'spring', 'q']);
+    expect(r.band?.first.id).toBe('h1');
     expect(r.band).toMatchObject({ cs: 0, ce: 11 });
-    // h1（重要）第 1 排 1–6 月；spring 第 2 排 3–5 月；may 兩排都滿 → 收起，5 月出現 +1
-    expect(r.cards.map((c) => [c.event.id, c.row])).toEqual([
-      ['h1', 0],
-      ['spring', 1],
+    expect(r.cards.map((c) => c.event.id).sort()).toEqual(['m3', 'may']);
+  });
+
+  it('細條合併多件時，第一件以外的事件算進所在欄位的 +N', () => {
+    const r = layoutLane(
+      [
+        ev({ id: 'h1', start_date: '2026-01-01', end_date: '2026-06-30', date_precision: 'approx', important: true }),
+        ev({ id: 'spring', start_date: '2026-03-01', end_date: '2026-05-31', date_precision: 'approx' }),
+      ],
+      year,
+      12,
+    );
+    expect(r.band?.first.id).toBe('h1');
+    expect(r.more.map((m) => [m.col, m.n, m.hasImportant])).toEqual([
+      [2, 1, false],
+      [3, 1, false],
+      [4, 1, false],
     ]);
-    expect(r.more).toEqual([{ col: 4, n: 1, hasImportant: false, ids: ['h1', 'whole', 'spring', 'may'] }]);
+  });
+
+  it('年視圖：181 天的上半年事件（如京華城案二審）進細條', () => {
+    const r = layoutLane([ev({ id: 'k', start_date: '2027-01-01', end_date: '2027-06-30', date_precision: 'approx' })], windowOf('year', '2026-12-02'), 12);
+    expect(r.band?.ids).toEqual(['k']);
+    expect(r.cards).toHaveLength(0);
   });
 
   it('細條：雙週視圖下多條合併', () => {
@@ -204,7 +224,7 @@ describe('layoutLane', () => {
     expect(r.band?.first.id).toBe('q');
   });
 
-  it('細條不占卡片排，也不計入 +N，但列在該欄清單中', () => {
+  it('單一件的細條不占卡片排、不計入 +N，但列在該欄清單中', () => {
     const r = layoutLane(
       [
         ev({ id: 'band', start_date: '2026-11-01', end_date: '2026-11-30', date_precision: 'approx' }),
