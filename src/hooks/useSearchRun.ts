@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getSearchStatus, isRunning, triggerSearch, type RunInfo } from '../lib/searchTrigger';
+import { getRunStatus, isRunning, triggerRun, type RunInfo, type RunKind } from '../lib/searchTrigger';
 
 const POLL_MS = 20000;
 
-/** 自動搜尋的狀態：開頁時查一次；搜尋中每 20 秒查一次，結束時呼叫 onFinished（重新讀事件） */
-export function useSearchRun(onFinished: () => void, flash: (msg: string, ms?: number) => void) {
+/** 自動搜尋／網址匯入的狀態：開頁時查一次；執行中每 20 秒查一次，結束時呼叫 onFinished（重新讀事件） */
+export function useSearchRun(kind: RunKind, onFinished: () => void, flash: (msg: string, ms?: number) => void) {
   const [run, setRun] = useState<RunInfo | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -13,7 +13,7 @@ export function useSearchRun(onFinished: () => void, flash: (msg: string, ms?: n
 
   const refresh = useCallback(async () => {
     try {
-      const r = await getSearchStatus();
+      const r = await getRunStatus(kind);
       if (!r.ok) throw new Error(r.message ?? '讀取失敗');
       setRun(r.lastRun);
       setError(null);
@@ -24,7 +24,7 @@ export function useSearchRun(onFinished: () => void, flash: (msg: string, ms?: n
     } finally {
       setLoaded(true);
     }
-  }, [onFinished]);
+  }, [kind, onFinished]);
 
   useEffect(() => {
     void refresh();
@@ -37,26 +37,31 @@ export function useSearchRun(onFinished: () => void, flash: (msg: string, ms?: n
     return () => window.clearInterval(t);
   }, [running, refresh]);
 
-  const start = useCallback(async () => {
+  /** 觸發；成功回傳 true */
+  const start = useCallback(async (urls?: string[]): Promise<boolean> => {
     setBusy(true);
     try {
-      const r = await triggerSearch();
+      const r = await triggerRun(kind, urls);
       flash(r.message ?? (r.ok ? '已開始搜尋' : '無法開始搜尋'), 3000);
       if (r.ok) {
         // GitHub 建立 run 需要幾秒，先顯示為排隊中
         wasRunning.current = true;
         setRun({ status: 'queued', conclusion: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), html_url: '' });
         window.setTimeout(() => void refresh(), 5000);
-      } else if (r.lastRun) {
+        return true;
+      }
+      if (r.lastRun) {
         setRun(r.lastRun);
         wasRunning.current = isRunning(r.lastRun);
       }
+      return false;
     } catch (e) {
       flash(e instanceof Error ? e.message : String(e), 4000);
+      return false;
     } finally {
       setBusy(false);
     }
-  }, [flash, refresh]);
+  }, [kind, flash, refresh]);
 
   return { run, loaded, error, busy, running, start };
 }

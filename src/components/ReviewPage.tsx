@@ -1,10 +1,12 @@
 import { useSearchRun } from '../hooks/useSearchRun';
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { diffFields, type UpdateField } from '../lib/candidates';
 import { categoryOf } from '../lib/categories';
 import { statusText } from '../lib/searchTrigger';
 import type { EventRow } from '../lib/types';
 import { TimelineIcon } from './Icons';
+import { UrlSheet } from './UrlSheet';
 
 interface Props {
   pending: EventRow[];
@@ -22,7 +24,10 @@ interface Props {
 
 /** 待審核頁（SPEC 第 6 節） */
 export function ReviewPage({ pending, originals, busyId, onBack, onSkip, onEdit, onApprove, onReload, flash }: Props) {
-  const search = useSearchRun(onReload, flash);
+  const search = useSearchRun('search', onReload, flash);
+  const urlRun = useSearchRun('urls', onReload, flash);
+  const [urlOpen, setUrlOpen] = useState(false);
+  const urlFailed = urlRun.run && urlRun.run.status === 'completed' && urlRun.run.conclusion !== 'success';
   const failed = search.run && search.run.status === 'completed' && search.run.conclusion !== 'success';
 
   return (
@@ -44,6 +49,22 @@ export function ReviewPage({ pending, originals, busyId, onBack, onSkip, onEdit,
             </span>
             <button className="btn btn-primary search-btn" disabled={search.busy || search.running} onClick={() => void search.start()}>
               {search.running ? '搜尋中…' : search.busy ? '送出中…' : '立即搜尋'}
+            </button>
+          </div>
+          <div className="search-row">
+            <span className="search-status" role="status">
+              {!urlRun.loaded ? '讀取狀態…' : urlRun.error ? urlRun.error : statusText(urlRun.run, 'urls')}
+              {urlFailed && urlRun.run?.html_url && (
+                <>
+                  {' '}
+                  <a href={urlRun.run.html_url} target="_blank" rel="noopener noreferrer">
+                    看紀錄
+                  </a>
+                </>
+              )}
+            </span>
+            <button className="btn btn-primary search-btn" disabled={urlRun.running} onClick={() => setUrlOpen(true)}>
+              {urlRun.running ? '處理中…' : '貼網址'}
             </button>
           </div>
           {pending.length === 0 && <p className="review-empty">全部審核完畢</p>}
@@ -139,6 +160,12 @@ export function ReviewPage({ pending, originals, busyId, onBack, onSkip, onEdit,
           <TimelineIcon />
         </button>
       </div>
+      {/* 待審核頁自成一層（z-index 8），面板要放到 .app 底下，才會蓋過右下角的 ＋ */}
+      {urlOpen &&
+        createPortal(
+          <UrlSheet busy={urlRun.busy} onSubmit={(urls) => urlRun.start(urls)} onClose={() => setUrlOpen(false)} />,
+          document.querySelector('.app') ?? document.body,
+        )}
     </div>
   );
 }

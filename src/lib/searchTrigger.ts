@@ -1,4 +1,5 @@
-// 呼叫 Supabase Edge Function「trigger-search」：查詢／觸發自動搜尋（GitHub Actions）
+// 呼叫 Supabase Edge Function「trigger-search」：查詢／觸發自動搜尋或網址匯入（GitHub Actions）
+// kind = 'search'（自動搜尋）| 'urls'（從網址整理事件）
 import { anonKey, CONFIG_ERROR, url } from './supabase';
 
 export interface RunInfo {
@@ -15,11 +16,20 @@ export interface TriggerResponse {
   lastRun: RunInfo | null;
 }
 
-async function call(method: 'GET' | 'POST'): Promise<TriggerResponse> {
+export type RunKind = 'search' | 'urls';
+
+async function call(method: 'GET' | 'POST', kind: RunKind, urls?: string[]): Promise<TriggerResponse> {
   if (!url || !anonKey) throw new Error(CONFIG_ERROR);
   let res: Response;
   try {
-    res = await fetch(`${url}/functions/v1/trigger-search`, { method, headers: { apikey: anonKey } });
+    res =
+      method === 'GET'
+        ? await fetch(`${url}/functions/v1/trigger-search?kind=${kind}`, { headers: { apikey: anonKey } })
+        : await fetch(`${url}/functions/v1/trigger-search`, {
+            method: 'POST',
+            headers: { apikey: anonKey, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ kind, urls }),
+          });
   } catch {
     throw new Error('連不到搜尋服務（Edge Function 可能還沒部署）');
   }
@@ -28,8 +38,8 @@ async function call(method: 'GET' | 'POST'): Promise<TriggerResponse> {
   return body;
 }
 
-export const getSearchStatus = () => call('GET');
-export const triggerSearch = () => call('POST');
+export const getRunStatus = (kind: RunKind) => call('GET', kind);
+export const triggerRun = (kind: RunKind, urls?: string[]) => call('POST', kind, urls);
 
 export const isRunning = (r: RunInfo | null) => !!r && r.status !== 'completed';
 
@@ -38,11 +48,12 @@ function hm(iso: string): string {
   return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-/** 搜尋狀態的顯示文字 */
-export function statusText(r: RunInfo | null): string {
-  if (!r) return '還沒有搜尋紀錄';
-  if (isRunning(r)) return `搜尋中…（${hm(r.created_at)} 開始，約 5–10 分鐘）`;
-  if (r.conclusion === 'success') return `上次搜尋：${hm(r.updated_at)} 完成`;
-  if (r.conclusion === 'cancelled') return `上次搜尋已取消（${hm(r.updated_at)}）`;
-  return `上次搜尋失敗（${hm(r.updated_at)}）`;
+/** 狀態的顯示文字 */
+export function statusText(r: RunInfo | null, kind: RunKind = 'search'): string {
+  const name = kind === 'urls' ? '網址匯入' : '搜尋';
+  if (!r) return kind === 'urls' ? '貼上新聞網址，自動整理成待審核事件' : '還沒有搜尋紀錄';
+  if (isRunning(r)) return `${name}中…（${hm(r.created_at)} 開始，約 ${kind === 'urls' ? '2–5' : '5–10'} 分鐘）`;
+  if (r.conclusion === 'success') return `上次${name}：${hm(r.updated_at)} 完成`;
+  if (r.conclusion === 'cancelled') return `上次${name}已取消（${hm(r.updated_at)}）`;
+  return `上次${name}失敗（${hm(r.updated_at)}）`;
 }

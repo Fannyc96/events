@@ -1,0 +1,78 @@
+name: URL import
+
+# 網站待審核頁的「貼網址」（經 Supabase Edge Function）觸發：
+# Claude 讀使用者貼的網址 → 整理成候選事件／更新建議 → 匯入待審核。
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: '網址，一行一個（最多 10 個）'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: url-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: today
+        run: echo "date=$(TZ=Asia/Taipei date +%F)" >> "$GITHUB_OUTPUT"
+
+      # 網址經環境變數寫成檔案，不直接插進指令或 prompt，避免被注入
+      - name: Save URLs
+        env:
+          URLS: ${{ inputs.urls }}
+        run: |
+          mkdir -p automation/out
+          printf '%s\n' "$URLS" | grep -E '^https?://' | head -n 10 > automation/out/urls.txt
+          echo "網址："; cat automation/out/urls.txt
+
+      - name: Export existing events
+        run: npm run search:export
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
+      # 用 Claude 訂閱額度（claude setup-token 產生的 token），不走 API 計費
+      - name: Read URLs with Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          show_full_output: true
+          prompt: |
+            今天是 ${{ steps.today.outputs.date }}（台灣時間）。
+            請讀取 automation/url-prompt.md，完全照裡面的指示做。
+          claude_args: |
+            --model sonnet
+            --max-turns 60
+            --permission-mode default
+            --allowedTools "WebFetch,WebSearch,Read,Write,Edit"
+
+      - name: Import candidates as pending
+        run: npm run search:import
+        env:
+          TODAY: ${{ steps.today.outputs.date }}
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
+      - name: Keep raw output for debugging
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-import-${{ github.run_id }}
+          path: automation/out/
+          if-no-files-found: ignore
+          retention-days: 14

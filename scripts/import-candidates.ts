@@ -59,7 +59,7 @@ if (rows.length) {
   if (insErr) throw new Error(insErr.message);
 }
 
-const lines = [
+const lines: string[] = [
   `## 自動搜尋結果（${today}）`,
   '',
   `Claude 提出 ${raws.length} 件：新事件 **${plan.accepted.length}** 件、更新建議 **${updates.accepted.length}** 件加入待審核，略過 ${plan.rejected.length + updates.rejected.length} 件。`,
@@ -73,5 +73,15 @@ const lines = [
     return `- ⏭️ ${String(o.stakeholder ?? '')} ${String(o.title ?? '(無標題)')}：${r.reason}`;
   }),
 ];
+// 從網址匯入時：列出每個網址的處理結果
+const notesFile = `${OUT_DIR}/url-notes.json`;
+if (existsSync(notesFile)) {
+  try {
+    const notes = JSON.parse(readFileSync(notesFile, 'utf8')) as { url: string; ok: boolean; note: string }[];
+    lines.push('', '### 各網址', ...notes.map((n) => `- ${n.ok ? '✅' : '⚠️'} ${n.url}：${n.note}`));
+  } catch {
+    lines.push('', '⚠️ url-notes.json 無法讀取');
+  }
+}
 console.log(lines.join('\n'));
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
