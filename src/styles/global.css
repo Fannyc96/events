@@ -1226,11 +1226,9 @@ a:focus-visible {
   font-size: 14px;
 }
 
-/* 月面板的卡片日期：只在電腦版（≥ 768px）顯示 */
+/* 月面板卡片前的星期（一）：只在電腦版（≥ 768px）顯示 */
 .card-date {
   display: none;
-  font-size: 12px;
-  opacity: 0.8;
 }
 @media (min-width: 768px) {
   .card-date {

@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react';
 import type { Category } from '../lib/categories';
-import type { Column } from '../lib/dates';
+import { weekdayTag, type Column } from '../lib/dates';
 import type { LaneLayout } from '../lib/layout';
-import type { Scale } from '../lib/types';
+import type { EventRow, Scale } from '../lib/types';
 import { ariaOf, cardClass, cardStyle } from './cardStyle';
 
 interface Props {
@@ -15,6 +15,7 @@ interface Props {
   onOpenList: (title: string, ids: string[], reorderable?: boolean) => void;
 }
 
+const wd = (e: EventRow) => weekdayTag(e.start_date, e.end_date, e.date_precision);
 const span = (cs: number, ce: number) => `${cs + 1} / span ${ce - cs + 1}`;
 
 export function LaneRow({ cat, layout, cols, scale, gridStyle, onOpenEvent, onOpenList }: Props) {
@@ -64,8 +65,8 @@ export function LaneRow({ cat, layout, cols, scale, gridStyle, onOpenEvent, onOp
             onClick={() => onOpenEvent(c.event.id)}
           >
             <span className="card-text">
+              {scale === 'month' && wd(c.event) && <span className="card-date">{wd(c.event)}</span>}
               {c.event.stakeholder && <strong>{c.event.stakeholder}</strong>} {c.event.title}
-              {scale === 'month' && c.event.date_label && <span className="card-date"> · {c.event.date_label}</span>}
             </span>
           </button>
         ))}

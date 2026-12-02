@@ -38,6 +38,8 @@ export function Timeline({ win, today, events, onOpenEvent, onOpenList }: Props)
   const cw = (gridW - PAD * 2 - (n - 1) * GAP) / n; // 實際每欄內容寬
   const todayIdx = cols.findIndex((c) => c.today);
   const todayLeft = todayIdx >= 0 ? LABEL_W + PAD + todayIdx * (cw + GAP) : -1;
+  // 只有雙週標出今天那一欄；月、年不標（但年面板仍會自動捲到今天附近）
+  const markToday = win.scale === 'week';
 
   const gridStyle = { gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` };
 
@@ -73,7 +75,7 @@ export function Timeline({ win, today, events, onOpenEvent, onOpenList }: Props)
           <div className="tl-corner" />
           <div className="tl-head-grid" style={gridStyle}>
             {cols.map((c, i) => (
-              <div key={i} className={`tl-head-cell${c.today ? ' today' : c.weekend ? ' weekend' : ''}`}>
+              <div key={i} className={`tl-head-cell${markToday && c.today ? ' today' : c.weekend ? ' weekend' : ''}`}>
                 <span className="tl-head-top">{c.top}</span>
                 {c.sub && <span className="tl-head-sub">{c.sub}</span>}
               </div>
@@ -100,7 +102,7 @@ export function Timeline({ win, today, events, onOpenEvent, onOpenList }: Props)
         {weekLines.map((x) => (
           <div key={x} aria-hidden="true" className="week-divider" style={{ left: x }} />
         ))}
-        {todayLeft >= 0 && <div aria-hidden="true" className="today-col" style={{ left: todayLeft, width: cw }} />}
+        {markToday && todayLeft >= 0 && <div aria-hidden="true" className="today-col" style={{ left: todayLeft, width: cw }} />}
       </div>
     </div>
   );
