@@ -53,6 +53,18 @@ describe('compareEvents', () => {
     expect(ids([imp, r1, r0])).toEqual(['r0', 'r1', 'imp']);
   });
 
+  it('例行事件排在所有非例行事件之後（即使例行的開始日較早、非例行的只是一般）', () => {
+    const routine = ev({ id: 'routine', start_date: '2026-12-02', end_date: '2026-12-02', routine: true, important: true });
+    const plain = ev({ id: 'plain', start_date: '2026-12-20', end_date: '2026-12-31', date_precision: 'approx', confirmed: false });
+    expect(ids([routine, plain])).toEqual(['plain', 'routine']);
+  });
+
+  it('手動排序仍優先於例行規則', () => {
+    const routine = ev({ id: 'routine', start_date: '2026-12-02', end_date: '2026-12-02', routine: true, manual_rank: 0 });
+    const plain = ev({ id: 'plain', start_date: '2026-12-01', end_date: '2026-12-01' });
+    expect(ids([plain, routine])).toEqual(['routine', 'plain']);
+  });
+
   it('manual_rank 為 null 或沒有這個欄位，都當作沒有手動排序', () => {
     const a = ev({ id: 'a', start_date: '2026-11-17', end_date: '2026-11-17', manual_rank: null });
     const b = ev({ id: 'b', start_date: '2026-11-18', end_date: '2026-11-18' });
@@ -269,5 +281,21 @@ describe('layoutLane：月視圖（一欄一週）', () => {
     );
     expect(r.band?.ids).toEqual(['band']);
     expect(r.more).toEqual([{ col: 0, n: 1, hasImportant: false, ids: ['a', 'b', 'c', 'band'] }]);
+  });
+});
+
+describe('layoutLane：例行事件讓位', () => {
+  it('年視圖同一個月：兩場中常會＋一件一般事件 → 一般事件一定占到卡片排', () => {
+    const r = layoutLane(
+      [
+        ev({ id: 'r1', start_date: '2026-03-04', end_date: '2026-03-04', routine: true }),
+        ev({ id: 'r2', start_date: '2026-03-11', end_date: '2026-03-11', routine: true }),
+        ev({ id: 'news', start_date: '2026-03-25', end_date: '2026-03-25' }),
+      ],
+      year,
+      12,
+    );
+    expect(r.cards.map((c) => c.event.id)).toEqual(['news', 'r1']);
+    expect(r.more[0]).toMatchObject({ col: 2, n: 1 });
   });
 });

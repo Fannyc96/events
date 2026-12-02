@@ -49,14 +49,17 @@ const hasRank = (e: EventRow) => e.manual_rank !== null && e.manual_rank !== und
 /**
  * 事件排序（決定誰先占卡片排，也是清單的順序）：
  * 1. 手動排序過的（manual_rank）優先，數字小的在前
- * 2. 重要 → 3. 明確日期（單日／多日）優先於大致區間 → 4. 已確定優先於未確定
- * 5. 開始日早 → 6. 時間長
+ * 2. 例行事件（routine，如每週中常會）排在所有非例行事件之後
+ * 3. 重要 → 4. 明確日期（單日／多日）優先於大致區間 → 5. 已確定優先於未確定
+ * 6. 開始日早 → 7. 時間長
  */
 export function compareEvents(a: EventRow, b: EventRow): number {
   const ra = hasRank(a);
   const rb = hasRank(b);
   if (ra !== rb) return ra ? -1 : 1;
   if (ra && rb && a.manual_rank !== b.manual_rank) return a.manual_rank! - b.manual_rank!;
+  const routine = Number(!!a.routine) - Number(!!b.routine);
+  if (routine) return routine;
   const imp = Number(b.important) - Number(a.important);
   if (imp) return imp;
   const precise = Number(a.date_precision === 'approx') - Number(b.date_precision === 'approx');
