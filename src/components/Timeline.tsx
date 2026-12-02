@@ -32,7 +32,8 @@ export function Timeline({ win, today, events, onOpenEvent, onOpenList }: Props)
     return () => ro.disconnect();
   }, []);
   // 電腦版（可視寬 ≥ 768px）：雙週、年都剛好填滿螢幕寬度，不左右捲動；手機每欄 104px、左右捲動
-  const fitScreen = viewW >= DESKTOP_MIN_WIDTH;
+  // 月視圖只有 4 欄，手機也直接填滿
+  const fitScreen = viewW >= DESKTOP_MIN_WIDTH || win.scale === 'month';
   const gridW = fitScreen ? Math.floor(viewW - LABEL_W) : n * 104;
   const cw = (gridW - PAD * 2 - (n - 1) * GAP) / n; // 實際每欄內容寬
   const todayIdx = cols.findIndex((c) => c.today);

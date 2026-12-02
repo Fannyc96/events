@@ -109,3 +109,38 @@ describe('autoLabel / rangeText', () => {
     expect(rangeText('range', '2026-05-29', '2026-05-31')).toBe('2026/5/29 – 2026/5/31');
   });
 });
+
+describe('月視圖（4 週，一欄一週）', () => {
+  it('從本週週一起 28 天', () => {
+    const w = windowOf('month', '2026-12-02');
+    expect(toIso(w.start)).toBe('2026-11-30');
+    expect(toIso(w.end)).toBe('2026-12-27');
+    expect(w.days).toBe(28);
+  });
+
+  it('‹ › 一次移動 4 週', () => {
+    expect(toIso(windowOf('month', shiftAnchor('month', '2026-12-02', 1)).start)).toBe('2026-12-28');
+    expect(toIso(windowOf('month', shiftAnchor('month', '2026-12-02', -1)).start)).toBe('2026-11-02');
+  });
+
+  it('4 欄，標題是週的日期範圍，今天所在那週標記為今天', () => {
+    const cols = buildColumns(windowOf('month', '2026-12-02'), '2026-12-02');
+    expect(cols.map((c) => c.top)).toEqual(['11/30–12/6', '12/7–13', '12/14–20', '12/21–27']);
+    expect(cols.map((c) => c.today)).toEqual([true, false, false, false]);
+    expect(cols.every((c) => c.sub === '')).toBe(true);
+  });
+
+  it('columnOf：以週為單位，範圍外為負數或 ≥ 4', () => {
+    const w = windowOf('month', '2026-12-02');
+    expect(columnOf(parseDate('2026-11-29'), w)).toBe(-1);
+    expect(columnOf(parseDate('2026-11-30'), w)).toBe(0);
+    expect(columnOf(parseDate('2026-12-06'), w)).toBe(0);
+    expect(columnOf(parseDate('2026-12-07'), w)).toBe(1);
+    expect(columnOf(parseDate('2026-12-27'), w)).toBe(3);
+    expect(columnOf(parseDate('2026-12-28'), w)).toBe(4);
+  });
+
+  it('頁首標題', () => {
+    expect(titleShort(windowOf('month', '2026-12-02'))).toBe('11/30–12/27');
+  });
+});

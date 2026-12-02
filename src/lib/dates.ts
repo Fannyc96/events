@@ -4,6 +4,8 @@ import type { Precision, Scale } from './types';
 export const DAY_MS = 86400000;
 /** 週視圖一次顯示幾週 */
 export const WEEK_SPAN = 2;
+/** 月視圖一次顯示幾週（一欄一週） */
+export const MONTH_WEEKS = 4;
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
 export function parseDate(s: string): Date {
@@ -53,10 +55,11 @@ export function windowOf(scale: Scale, anchorIso: string): Window {
     start = new Date(a.getFullYear(), a.getMonth() - 1, 1);
     end = new Date(start.getFullYear(), start.getMonth() + 12, 0);
   } else {
-    // 雙週：anchor 所在那週的週一開始，共 14 天（這週＋隔週）
+    // 雙週／月：anchor 所在那週的週一開始；雙週 14 天，月 4 週（28 天）
     const dow = (a.getDay() + 6) % 7; // 週一 = 0
+    const weeks = scale === 'month' ? MONTH_WEEKS : WEEK_SPAN;
     start = new Date(a.getFullYear(), a.getMonth(), a.getDate() - dow);
-    end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + WEEK_SPAN * 7 - 1);
+    end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + weeks * 7 - 1);
   }
   return { scale, start, end, days: daysBetween(start, end) + 1 };
 }
@@ -64,7 +67,8 @@ export function windowOf(scale: Scale, anchorIso: string): Window {
 export function shiftAnchor(scale: Scale, anchorIso: string, dir: number): string {
   const a = parseDate(anchorIso);
   if (scale === 'year') return toIso(new Date(a.getFullYear(), a.getMonth() + 12 * dir, 1));
-  return toIso(new Date(a.getFullYear(), a.getMonth(), a.getDate() + WEEK_SPAN * 7 * dir));
+  const weeks = scale === 'month' ? MONTH_WEEKS : WEEK_SPAN;
+  return toIso(new Date(a.getFullYear(), a.getMonth(), a.getDate() + weeks * 7 * dir));
 }
 
 export interface Column {
@@ -89,6 +93,15 @@ export function buildColumns(win: Window, today: string): Column[] {
     }
     return cols;
   }
+  if (win.scale === 'month') {
+    // 一欄一週：標題 11/30–12/6；今天所在的那週＝today
+    for (let i = 0; i < MONTH_WEEKS; i++) {
+      const s = new Date(win.start.getFullYear(), win.start.getMonth(), win.start.getDate() + i * 7);
+      const e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6);
+      cols.push({ top: weekRange(s, e), sub: '', today: toIso(s) <= today && today <= toIso(e), weekend: false });
+    }
+    return cols;
+  }
   for (let i = 0; i < win.days; i++) {
     const d = new Date(win.start.getFullYear(), win.start.getMonth(), win.start.getDate() + i);
     cols.push({
@@ -102,25 +115,29 @@ export function buildColumns(win: Window, today: string): Column[] {
 }
 
 /**
- * 日期落在第幾欄。雙週視圖以日為欄、年視圖以月份為欄；範圍之前回傳 -1 以下、之後回傳 ≥ 欄數，
+ * 日期落在第幾欄。雙週視圖以日為欄、月視圖以週為欄、年視圖以月份為欄；範圍之前回傳 -1 以下、之後回傳 ≥ 欄數，
  * 由呼叫端夾到範圍內並判斷是否被切斷。
  */
 export function columnOf(d: Date, win: Window): number {
   if (win.scale === 'year') {
     return (d.getFullYear() - win.start.getFullYear()) * 12 + (d.getMonth() - win.start.getMonth());
   }
-  return daysBetween(win.start, d);
+  const days = daysBetween(win.start, d);
+  return win.scale === 'month' ? Math.floor(days / 7) : days;
 }
 
 const yy = (d: Date) => String(d.getFullYear()).slice(2);
 
-/** 頁首的日期標題：11/16–29、11/30–12/13；年：26/10–27/9（兩位數年份，手機放得下） */
+/** 頁首的日期標題：雙週 11/16–29、月 11/30–12/27；年：26/10–27/9（兩位數年份，手機放得下） */
 export function titleShort(win: Window): string {
   if (win.scale === 'year') {
     return `${yy(win.start)}/${win.start.getMonth() + 1}–${yy(win.end)}/${win.end.getMonth() + 1}`;
   }
-  const s = win.start;
-  const e = win.end;
+  return weekRange(win.start, win.end);
+}
+
+/** 11/16–29、11/30–12/6 */
+function weekRange(s: Date, e: Date): string {
   return s.getMonth() === e.getMonth() ? `${md(s)}–${e.getDate()}` : `${md(s)}–${md(e)}`;
 }
 

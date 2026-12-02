@@ -13,7 +13,7 @@ interface Props {
 
 const HEADS = ['一', '二', '三', '四', '五', '六', '日'];
 
-/** 小日曆（SPEC 4.5）：雙週＝月曆每列一週（點一列＝從那週開始的兩週）；年＝選起始月份（之後連續 12 個月） */
+/** 小日曆（SPEC 4.5）：雙週／月＝月曆每列一週（點一列＝從那週開始的兩週／四週）；年＝選起始月份（之後連續 12 個月） */
 export function DatePicker({ scale, anchor, today, onPick, onClose }: Props) {
   // 年：以目前範圍的起始月份那年為準
   const [cur, setCur] = useState(() => (scale === 'year' ? toIso(windowOf(scale, anchor).start) : anchor));
@@ -25,14 +25,14 @@ export function DatePicker({ scale, anchor, today, onPick, onClose }: Props) {
 
   const step = (dir: number) => {
     const nx =
-      scale === 'week' ? new Date(py, pm + dir, 1) : new Date(py + dir, 0, 1);
+      scale !== 'year' ? new Date(py, pm + dir, 1) : new Date(py + dir, 0, 1);
     setCur(toIso(nx));
   };
 
   let title = '';
   let body: React.ReactNode = null;
 
-  if (scale === 'week') {
+  if (scale !== 'year') {
     title = `${py} 年 ${pm + 1} 月`;
     const first = new Date(py, pm, 1);
     const start = new Date(py, pm, 1 - ((first.getDay() + 6) % 7));

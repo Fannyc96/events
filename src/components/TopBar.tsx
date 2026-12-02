@@ -19,6 +19,7 @@ interface Props {
 
 const SCALES: [Scale, string][] = [
   ['week', '雙週'],
+  ['month', '月'],
   ['year', '年'],
 ];
 

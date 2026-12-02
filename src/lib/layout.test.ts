@@ -238,3 +238,36 @@ describe('layoutLane', () => {
     expect(byId.to2027).toMatchObject({ cs: 11, ce: 11, cutLeft: false, cutRight: true });
   });
 });
+
+describe('layoutLane：月視圖（一欄一週）', () => {
+  const month = windowOf('month', '2026-12-02'); // 11/30–12/27，4 欄
+
+  it('單日事件放在所屬的週；跨週事件橫跨多欄', () => {
+    const r = layoutLane(
+      [
+        ev({ id: 'wed', start_date: '2026-12-09', end_date: '2026-12-09' }),
+        ev({ id: 'span', start_date: '2026-12-05', end_date: '2026-12-08' }),
+      ],
+      month,
+      4,
+    );
+    const byId = Object.fromEntries(r.cards.map((c) => [c.event.id, c]));
+    expect(byId.wed).toMatchObject({ cs: 1, ce: 1 });
+    expect(byId.span).toMatchObject({ cs: 0, ce: 1 });
+  });
+
+  it('同一週三件以上 → 收進 +N；細條門檻是 14 天', () => {
+    const r = layoutLane(
+      [
+        ev({ id: 'a', start_date: '2026-12-01', end_date: '2026-12-01' }),
+        ev({ id: 'b', start_date: '2026-12-02', end_date: '2026-12-02' }),
+        ev({ id: 'c', start_date: '2026-12-03', end_date: '2026-12-03' }),
+        ev({ id: 'band', start_date: '2026-12-01', end_date: '2026-12-15', date_precision: 'approx' }),
+      ],
+      month,
+      4,
+    );
+    expect(r.band?.ids).toEqual(['band']);
+    expect(r.more).toEqual([{ col: 0, n: 1, hasImportant: false, ids: ['a', 'b', 'c', 'band'] }]);
+  });
+});
